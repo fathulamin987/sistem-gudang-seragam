@@ -1,4 +1,4 @@
-# SeragamKu — Sistem Manajemen Inventaris & Distribusi Seragam Sekolah
+# SeragamKu — Sistem Manajemen Gudang & Distribusi Seragam Sekolah
 
 **SeragamKu** adalah aplikasi web manajemen inventaris stok seragam sekolah multi-toko dan multi-gudang berbasis **Flask (Python)** dan **MySQL/MariaDB**. Project ini dikembangkan untuk memenuhi tugas **Mata Kuliah Basis Data**, dengan fokus pada perancangan skema relasional (termasuk pola *supertype–subtype*), integritas referensial (*foreign key* & *cascading rules*), *view*, *stored procedure*, dan *trigger* di sisi database.
 
