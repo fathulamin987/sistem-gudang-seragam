@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Data Gudang{% endblock %}
+{% block heading %}Data Gudang{% endblock %}
+{% block subheading %}Kapasitas, isi, dan sisa ruang di setiap gudang.{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-top">
+    <h3>{{ icon('warehouse') }}Daftar Gudang</h3>
+    <a class="btn" href="{{ url_for('tambah_gudang') }}">{{ icon('plus') }}Tambah Gudang</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Nama Gudang</th><th>Toko</th><th>Kota</th><th class="r">Kapasitas</th><th class="r">Terisi</th><th class="r">Sisa</th><th style="min-width:160px">Persentase</th><th class="r">Aksi</th></tr></thead>
+      <tbody>
+        {% for g in data %}
+        <tr>
+          <td><b>{{ g.id_gudang }}</b></td>
+          <td>{{ g.nama_gudang }}</td>
+          <td>{{ g.nama_toko }}</td>
+          <td>{{ g.kota }}</td>
+          <td class="r num">{{ g.kapasitas_maksimal|angka }}</td>
+          <td class="r num"><b>{{ g.total_terisi|angka }}</b></td>
+          <td class="r num">{{ g.sisa_kapasitas|angka }}</td>
+          <td>
+            <div class="track"><div class="fill {{ 'hot' if g.persentase_terisi >= 80 }}" style="width:{{ [g.persentase_terisi, 100]|min }}%"></div></div>
+            <span class="sub num">{{ g.persentase_terisi|persen }}%</span>
+          </td>
+          <td class="r">
+            <div class="actions">
+              <a class="btn sm ghost" href="{{ url_for('edit_gudang', id_gudang=g.id_gudang) }}" title="Edit">{{ icon('edit') }}Edit</a>
+              <form method="post" action="{{ url_for('hapus_gudang', id_gudang=g.id_gudang) }}" onsubmit="return confirm('Hapus gudang {{ g.id_gudang }} ({{ g.nama_gudang }})? Semua data stok di gudang ini akan ikut terhapus.');">
+                <button class="btn sm danger" type="submit" title="Hapus">{{ icon('trash') }}Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}<tr><td colspan="9" class="empty">Belum ada data gudang.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

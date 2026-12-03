@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set is_edit = (mode == 'edit') %}
+{% block title %}{{ 'Edit Gudang' if is_edit else 'Tambah Gudang' }}{% endblock %}
+{% block heading %}{{ 'Edit Data Gudang' if is_edit else 'Tambah Data Gudang' }}{% endblock %}
+{% block subheading %}{{ 'Perbarui data gudang, toko pemilik, atau kapasitas maksimalnya.' if is_edit else 'Daftarkan gudang baru dan hubungkan ke cabang toko.' }}{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-top">
+    <h3>{{ icon('warehouse') }}{{ 'Edit Gudang ' ~ id_asal if is_edit else 'Form Gudang Baru' }}</h3>
+    <a class="btn ghost sm" href="{{ url_for('data_gudang') }}">{{ icon('back') }}Kembali</a>
+  </div>
+
+  {% if not toko_list %}
+    <p class="hint">Belum ada data toko. Silakan <a class="link" href="{{ url_for('tambah_toko') }}">tambah toko</a> terlebih dahulu sebelum membuat gudang.</p>
+  {% else %}
+  <form method="post">
+    <div class="form-grid">
+      <label>ID Gudang
+        <input type="text" name="id_gudang" maxlength="10" value="{{ item.id_gudang or '' }}" placeholder="GDG-06" required>
+      </label>
+      <label>Toko Pemilik
+        <select name="id_toko" required>
+          {% for t in toko_list %}
+          <option value="{{ t.id_toko }}" {{ 'selected' if item.id_toko == t.id_toko }}>{{ t.id_toko }} - {{ t.nama_toko }} ({{ t.kota }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Nama Gudang
+        <input type="text" name="nama_gudang" maxlength="100" value="{{ item.nama_gudang or '' }}" placeholder="Contoh: Gudang Cabang Lamongan" required>
+      </label>
+      <label>Kapasitas Maksimal (pcs)
+        <input type="number" name="kapasitas_maksimal" min="{{ total_terisi if is_edit and total_terisi > 0 else 1 }}" value="{{ item.kapasitas_maksimal or 1000 }}" required>
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn" type="submit">{{ 'Simpan Perubahan' if is_edit else 'Simpan Gudang' }}</button>
+      <a class="btn ghost" href="{{ url_for('data_gudang') }}">Batal</a>
+    </div>
+    {% if is_edit %}
+    <p class="hint">Stok terisi saat ini: <b>{{ total_terisi|angka }} pcs</b>. Kapasitas maksimal harus minimal sebesar stok terisi.</p>
+    {% endif %}
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

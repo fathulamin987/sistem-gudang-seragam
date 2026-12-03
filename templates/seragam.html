@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Data Seragam{% endblock %}
+{% block heading %}Data Seragam{% endblock %}
+{% block subheading %}Katalog seragam Nasional dan Custom beserta total stok di semua gudang.{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-top">
+    <h3>{{ icon('shirt') }}Katalog Seragam</h3>
+    <div class="top-actions">
+      <form class="filters" method="get">
+        <input type="text" name="q" value="{{ q }}" placeholder="Cari kode, nama, sekolah" aria-label="Cari">
+        <select name="jenjang" aria-label="Jenjang">
+          <option value="">Semua jenjang</option>
+          {% for j in ['TK','SD','SMP','SMA'] %}<option {{ 'selected' if jenjang == j }}>{{ j }}</option>{% endfor %}
+        </select>
+        <select name="kategori" aria-label="Kategori">
+          <option value="">Semua kategori</option>
+          {% for k in ['Nasional','Custom'] %}<option {{ 'selected' if kategori == k }}>{{ k }}</option>{% endfor %}
+        </select>
+        <button class="btn ghost" type="submit">Terapkan</button>
+      </form>
+      <a class="btn" href="{{ url_for('tambah_seragam') }}">{{ icon('plus') }}Tambah Seragam</a>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kode</th><th>Nama Seragam</th><th>Jenjang</th><th>Kategori</th><th>Ukuran</th><th>Detail</th><th class="r">Total Stok</th><th class="r">Aksi</th></tr></thead>
+      <tbody>
+        {% for r in data %}
+        <tr>
+          <td><b>{{ r.kode_seragam }}</b></td>
+          <td>{{ r.nama_seragam }}</td>
+          <td><span class="pill j-{{ r.jenjang }}">{{ r.jenjang }}</span></td>
+          <td><span class="pill k-{{ r.kategori }}">{{ r.kategori }}</span></td>
+          <td>{{ r.ukuran }}</td>
+          <td class="sub">
+            {% if r.kategori == 'Nasional' %}
+              {{ r.jenis_nasional or '-' }} &middot; {{ r.jenis_potongan or '-' }} &middot; {{ r.model_lengan or '-' }}
+            {% else %}
+              {{ r.jenis_custom or '-' }} &middot; {{ r.nama_sekolah or '-' }}<br>{{ r.isi_paket or '-' }}
+            {% endif %}
+          </td>
+          <td class="r num"><b>{{ r.total_stok_semua_gudang|angka }}</b></td>
+          <td class="r">
+            <div class="actions">
+              <a class="btn sm ghost" href="{{ url_for('edit_seragam', kode=r.kode_seragam) }}" title="Edit">{{ icon('edit') }}Edit</a>
+              <form method="post" action="{{ url_for('hapus_seragam', kode=r.kode_seragam) }}" onsubmit="return confirm('Hapus seragam {{ r.kode_seragam }} ({{ r.nama_seragam }})? Data stok seragam ini di gudang juga akan terhapus.');">
+                <button class="btn sm danger" type="submit" title="Hapus">{{ icon('trash') }}Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}<tr><td colspan="8" class="empty">Tidak ada seragam yang cocok dengan pencarian.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

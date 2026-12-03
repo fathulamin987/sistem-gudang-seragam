@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Data Toko{% endblock %}
+{% block heading %}Data Toko{% endblock %}
+{% block subheading %}Cabang toko beserta gudang dan total stoknya.{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-top">
+    <h3>{{ icon('store') }}Daftar Toko</h3>
+    <a class="btn" href="{{ url_for('tambah_toko') }}">{{ icon('plus') }}Tambah Toko</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Nama Toko</th><th>Alamat</th><th>Kota</th><th>Gudang</th><th class="r">Total Stok</th><th class="r">Aksi</th></tr></thead>
+      <tbody>
+        {% for t in data %}
+        <tr>
+          <td><b>{{ t.id_toko }}</b></td>
+          <td>{{ t.nama_toko }}</td>
+          <td>{{ t.alamat }}</td>
+          <td>{{ t.kota }}</td>
+          <td>{{ t.nama_gudang or '-' }}</td>
+          <td class="r num"><b>{{ t.total_stok|angka }}</b> pcs</td>
+          <td class="r">
+            <div class="actions">
+              <a class="btn sm ghost" href="{{ url_for('edit_toko', id_toko=t.id_toko) }}" title="Edit">{{ icon('edit') }}Edit</a>
+              <form method="post" action="{{ url_for('hapus_toko', id_toko=t.id_toko) }}" onsubmit="return confirm('Hapus toko {{ t.id_toko }} ({{ t.nama_toko }})?');">
+                <button class="btn sm danger" type="submit" title="Hapus">{{ icon('trash') }}Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}<tr><td colspan="7" class="empty">Belum ada data toko.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

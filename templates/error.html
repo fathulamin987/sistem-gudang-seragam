@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Database Error{% endblock %}
+{% block heading %}Database belum terhubung{% endblock %}
+{% block subheading %}Periksa MySQL/MariaDB dan pengaturan koneksi di app.py.{% endblock %}
+{% block content %}
+<section class="card">
+  <p>Pastikan MySQL sudah menyala, database <b>gudang_seragam</b> sudah diimpor dari file <code>gudang_seragam.sql</code>, dan user/password sesuai (bisa diatur lewat variabel <code>DB_HOST</code>, <code>DB_USER</code>, <code>DB_PASS</code>, <code>DB_NAME</code>).</p>
+  <p class="sub">Detail: {{ pesan }}</p>
+</section>
+{% endblock %}

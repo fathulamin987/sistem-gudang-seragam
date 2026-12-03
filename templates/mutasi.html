@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set masuk = (jenis == 'masuk') %}
+{% block title %}{{ 'Barang Masuk' if masuk else 'Barang Keluar' }}{% endblock %}
+{% block heading %}{{ 'Barang Masuk' if masuk else 'Barang Keluar' }}{% endblock %}
+{% block subheading %}{{ 'Tambah stok seragam ke gudang.' if masuk else 'Kurangi stok seragam dari gudang.' }}{% endblock %}
+{% block content %}
+<section class="split">
+  <form class="card" method="post">
+    <h3>{{ icon('in' if masuk else 'out') }}Form {{ 'Barang Masuk' if masuk else 'Barang Keluar' }}</h3>
+    <div class="form-grid">
+      <label>Gudang
+        <select name="id_gudang" required>
+          {% for g in gudang %}<option value="{{ g.id_gudang }}">{{ g.nama_gudang }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Seragam
+        <select name="kode_seragam" required>
+          {% for s in seragam %}<option value="{{ s.kode_seragam }}">{{ s.kode_seragam }} - {{ s.nama_seragam }} ({{ s.ukuran }})</option>{% endfor %}
+        </select>
+      </label>
+      <label>Jumlah (pcs)
+        <input type="number" name="jumlah" min="1" value="10" required>
+      </label>
+      <button class="btn {{ '' if masuk else 'gold' }}" type="submit">{{ 'Simpan Barang Masuk' if masuk else 'Simpan Barang Keluar' }}</button>
+    </div>
+    <p class="hint">
+      {% if masuk %}Stok yang melebihi kapasitas maksimal gudang akan ditolak otomatis oleh database.
+      {% else %}Barang keluar ditolak bila stok di gudang tidak mencukupi.{% endif %}
+    </p>
+  </form>
+
+  <div class="card">
+    <h3>{{ icon('warehouse') }}Kapasitas Gudang Saat Ini</h3>
+    <div class="bars mini">
+      {% for id, g in kapasitas.items() %}
+      <div class="bar-row">
+        <div class="nama">{{ g.nama_gudang }}</div>
+        <div class="val num"><b>{{ g.total_terisi|angka }}</b> / {{ g.kapasitas_maksimal|angka }}</div>
+        <div class="track"><div class="fill {{ 'hot' if g.persentase_terisi >= 80 }}" style="width:{{ g.persentase_terisi }}%"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

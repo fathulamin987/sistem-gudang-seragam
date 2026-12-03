@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Laporan{% endblock %}
+{% block heading %}Laporan{% endblock %}
+{% block subheading %}Stok seragam per jenjang pendidikan.{% endblock %}
+{% block content %}
+<section class="grid-4">
+  {% for j in per_jenjang %}
+  <div class="card stat" style="--tint:var(--red-100);--tone:var(--red-700)">
+    <div>
+      <small><span class="pill j-{{ j.jenjang }}">{{ j.jenjang }}</span></small>
+      <strong class="num">{{ j.stok|angka }}<span>pcs</span></strong>
+      <em>{{ j.jenis }} jenis seragam</em>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <div class="card-top">
+    <h3>{{ icon('chart') }}Rincian Stok {{ jenjang or 'Semua Jenjang' }}</h3>
+    <form class="filters" method="get">
+      <select name="jenjang" aria-label="Jenjang">
+        <option value="">Semua jenjang</option>
+        {% for j in ['TK','SD','SMP','SMA'] %}<option {{ 'selected' if jenjang == j }}>{{ j }}</option>{% endfor %}
+      </select>
+      <button class="btn" type="submit">Tampilkan</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Toko</th><th>Gudang</th><th>Kode</th><th>Nama Seragam</th><th>Jenjang</th><th>Kategori</th><th class="r">Stok</th></tr></thead>
+      <tbody>
+        {% for r in detail %}
+        <tr>
+          <td>{{ r.nama_toko }}</td>
+          <td>{{ r.nama_gudang }}</td>
+          <td><b>{{ r.kode_seragam }}</b></td>
+          <td>{{ r.nama_seragam }}</td>
+          <td><span class="pill j-{{ r.jenjang }}">{{ r.jenjang }}</span></td>
+          <td><span class="pill k-{{ r.kategori }}">{{ r.kategori }}</span></td>
+          <td class="r num"><b>{{ r.jumlah_stok|angka }}</b></td>
+        </tr>
+        {% else %}<tr><td colspan="7" class="empty">Belum ada stok untuk jenjang ini.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
