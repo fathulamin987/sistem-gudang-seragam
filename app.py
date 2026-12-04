@@ -5,10 +5,11 @@ Jalankan : python app.py   ->  http://127.0.0.1:5000
 """
 from contextlib import contextmanager
 import os
+from datetime import datetime
 
 import pymysql
 import pymysql.cursors
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, g, redirect, render_template, request, url_for
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "seragamku-dev-key")
@@ -27,6 +28,25 @@ JENJANG_OPTS = ("TK", "SD", "SMP", "SMA")
 KATEGORI_OPTS = ("Nasional", "Custom")
 JENIS_NASIONAL_OPTS = ("TK", "Merah-Putih", "Biru-Putih", "Abu-Putih", "Putih-Hitam", "Pramuka")
 JENIS_CUSTOM_OPTS = ("Batik", "Identitas", "Olahraga", "Muslim")
+
+# Stok total sebuah seragam di bawah angka ini dianggap "Menipis" (perlu restock).
+BATAS_MENIPIS = 100
+UKURAN_URUT = ("XS", "S", "M", "L", "XL", "XXL", "XXXL")
+
+# Warna ikon baju per jenis seragam: (warna badan, warna kerah).
+WARNA_JENIS = {
+    "TK": ("#f08a24", "#fff3e0"),
+    "Merah-Putih": ("#ffffff", "#d32a2d"),
+    "Biru-Putih": ("#ffffff", "#2f6fd0"),
+    "Abu-Putih": ("#ffffff", "#7b8494"),
+    "Putih-Hitam": ("#ffffff", "#2b2b2b"),
+    "Pramuka": ("#9a6a35", "#f6e7cf"),
+    "Batik": ("#9a4f1c", "#f0c26b"),
+    "Identitas": ("#7c3a6b", "#f0a202"),
+    "Olahraga": ("#0f9d8a", "#ffffff"),
+    "Muslim": ("#2d6a4f", "#e8f5e9"),
+}
+WARNA_DEFAULT = ("#b01c20", "#ffffff")
 
 
 def query(sql, params=None):
@@ -103,6 +123,30 @@ def call_procedure(sql, params):
         conn.close()
 
 
+app.jinja_env.globals["batas_menipis"] = BATAS_MENIPIS
+
+
+@app.template_global()
+def warna_baju(kode):
+    """Pasangan warna (badan, kerah) untuk ikon baju seragam `kode`; di-cache per request."""
+    if "warna_baju" not in g:
+        try:
+            rows = query(
+                "SELECT kode_seragam, COALESCE(jenis_nasional, jenis_custom) AS jenis "
+                "FROM v_daftar_seragam_lengkap"
+            )
+            g.warna_baju = {r["kode_seragam"]: WARNA_JENIS.get(r["jenis"], WARNA_DEFAULT) for r in rows}
+        except pymysql.MySQLError:
+            g.warna_baju = {}
+    return g.warna_baju.get(kode, WARNA_DEFAULT)
+
+
+@app.template_global()
+def baju_style(kode):
+    c1, c2 = warna_baju(kode)
+    return f"--c1:{c1};--c2:{c2}"
+
+
 @app.template_filter("angka")
 def angka(value):
     """1520 -> 1.520 (format Indonesia)."""
@@ -126,9 +170,14 @@ def inject_globals():
             "SELECT nama_gudang, persentase_terisi FROM v_kapasitas_gudang "
             "WHERE persentase_terisi >= 80 ORDER BY persentase_terisi DESC"
         )
+        kap = one(
+            "SELECT COALESCE(SUM(total_terisi),0) AS terisi, "
+            "COALESCE(SUM(kapasitas_maksimal),0) AS maks FROM v_kapasitas_gudang"
+        )
+        kap_pct = round(float(kap["terisi"]) / float(kap["maks"] or 1) * 100, 1)
     except pymysql.MySQLError:
-        penuh = []
-    return dict(notifikasi=penuh, q=request.args.get("q", ""))
+        penuh, kap, kap_pct = [], {"terisi": 0, "maks": 0}, 0
+    return dict(notifikasi=penuh, q=request.args.get("q", ""), side_kap=kap, side_pct=kap_pct)
 
 
 @app.errorhandler(pymysql.MySQLError)
@@ -162,10 +211,25 @@ def dashboard():
         """SELECT kode_seragam, nama_seragam, jenjang, kategori, ukuran, jumlah_stok
            FROM v_stok_per_toko ORDER BY kode_seragam LIMIT 5"""
     )
+    ukuran = query(
+        "SELECT ukuran, SUM(jumlah_stok) AS stok FROM v_stok_per_toko GROUP BY ukuran"
+    )
+    ukuran.sort(key=lambda r: UKURAN_URUT.index(r["ukuran"]) if r["ukuran"] in UKURAN_URUT else 99)
+    maks_ukuran = max([int(r["stok"]) for r in ukuran] + [1])
+
+    restock = query(
+        """SELECT kode_seragam, nama_seragam, jenjang, ukuran,
+                  total_stok_semua_gudang AS stok
+           FROM v_daftar_seragam_lengkap
+           WHERE total_stok_semua_gudang < %s
+           ORDER BY total_stok_semua_gudang, kode_seragam""",
+        (BATAS_MENIPIS,),
+    )
     return render_template(
         "dashboard.html", aktif="dashboard", ringkas=ringkas, terpakai=terpakai,
         gudang=gudang, nasional=nasional, custom=custom,
         pct_nasional=pct_nasional, terbaru=terbaru,
+        ukuran=ukuran, maks_ukuran=maks_ukuran, restock=restock,
     )
 
 
@@ -358,12 +422,30 @@ def stok_gudang():
         sql += " WHERE kode_seragam LIKE %s OR nama_seragam LIKE %s OR nama_gudang LIKE %s"
         params = [f"%{kata}%"] * 3
     sql += " ORDER BY id_gudang, kode_seragam"
-    return render_template("stok.html", aktif="stok", data=query(sql, params))
+    data = query(sql, params)
+    per_gudang = {}
+    for r in data:
+        per_gudang.setdefault(r["id_gudang"], []).append(r)
+    # Semua gudang ditampilkan (rak kosong tetap terlihat); saat mencari, hanya yang cocok.
+    rak = [
+        {**g_, "items": per_gudang.get(g_["id_gudang"], [])}
+        for g_ in query("SELECT * FROM v_kapasitas_gudang ORDER BY id_gudang")
+        if per_gudang.get(g_["id_gudang"]) or not kata
+    ]
+    return render_template("stok.html", aktif="stok", data=data, rak=rak, kata=kata)
 
 
 # ------------------------------------------------- Barang Masuk / Keluar
 def _form_data():
+    stok = {}
+    for r in query("SELECT id_gudang, kode_seragam, jumlah_stok FROM stok_gudang"):
+        stok.setdefault(r["id_gudang"], {})[r["kode_seragam"]] = int(r["jumlah_stok"])
+    kap_js = {
+        r["id_gudang"]: {"nama": r["nama_gudang"], "maks": int(r["kapasitas_maksimal"]), "terisi": int(r["total_terisi"])}
+        for r in query("SELECT * FROM v_kapasitas_gudang")
+    }
     return dict(
+        stok_js=stok, kap_js=kap_js,
         gudang=query("SELECT id_gudang, nama_gudang FROM v_kapasitas_gudang ORDER BY id_gudang"),
         kapasitas={r["id_gudang"]: r for r in query("SELECT * FROM v_kapasitas_gudang ORDER BY id_gudang")},
         seragam=query("SELECT kode_seragam, nama_seragam, ukuran FROM seragam ORDER BY kode_seragam"),
@@ -647,6 +729,7 @@ def laporan():
     return render_template(
         "laporan.html", aktif="laporan", per_jenjang=per_jenjang,
         maks=maks, detail=detail, jenjang=jenjang,
+        sekarang=datetime.now().strftime("%d/%m/%Y %H:%M"),
     )
 
 

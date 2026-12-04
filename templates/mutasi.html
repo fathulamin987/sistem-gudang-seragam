@@ -1,43 +1,56 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_baju.html" import baju, level %}
 {% set masuk = (jenis == 'masuk') %}
 {% block title %}{{ 'Barang Masuk' if masuk else 'Barang Keluar' }}{% endblock %}
 {% block heading %}{{ 'Barang Masuk' if masuk else 'Barang Keluar' }}{% endblock %}
-{% block subheading %}{{ 'Tambah stok seragam ke gudang.' if masuk else 'Kurangi stok seragam dari gudang.' }}{% endblock %}
+{% block subheading %}{{ 'Terima kiriman seragam dan simpan ke rak gudang.' if masuk else 'Keluarkan seragam dari gudang untuk dikirim atau dijual.' }}{% endblock %}
 {% block content %}
-<section class="split">
+<section class="split" id="mutasi" data-jenis="{{ jenis }}"
+  data-kap='{{ kap_js|tojson|forceescape }}' data-stok='{{ stok_js|tojson|forceescape }}'>
   <form class="card" method="post">
     <h3>{{ icon('in' if masuk else 'out') }}Form {{ 'Barang Masuk' if masuk else 'Barang Keluar' }}</h3>
     <div class="form-grid">
       <label>Gudang
-        <select name="id_gudang" required>
+        <select name="id_gudang" id="f-gudang" required>
           {% for g in gudang %}<option value="{{ g.id_gudang }}">{{ g.nama_gudang }}</option>{% endfor %}
         </select>
       </label>
       <label>Seragam
-        <select name="kode_seragam" required>
-          {% for s in seragam %}<option value="{{ s.kode_seragam }}">{{ s.kode_seragam }} - {{ s.nama_seragam }} ({{ s.ukuran }})</option>{% endfor %}
+        <select name="kode_seragam" id="f-seragam" required>
+          {% for s in seragam %}<option value="{{ s.kode_seragam }}" data-style="{{ baju_style(s.kode_seragam) }}">{{ s.kode_seragam }} - {{ s.nama_seragam }} ({{ s.ukuran }})</option>{% endfor %}
         </select>
       </label>
       <label>Jumlah (pcs)
-        <input type="number" name="jumlah" min="1" value="10" required>
+        <input type="number" name="jumlah" id="f-jumlah" min="1" value="10" required>
       </label>
-      <button class="btn {{ '' if masuk else 'gold' }}" type="submit">{{ 'Simpan Barang Masuk' if masuk else 'Simpan Barang Keluar' }}</button>
+      <button class="btn {{ '' if masuk else 'gold' }}" id="f-submit" type="submit">{{ 'Simpan Barang Masuk' if masuk else 'Simpan Barang Keluar' }}</button>
     </div>
     <p class="hint">
       {% if masuk %}Stok yang melebihi kapasitas maksimal gudang akan ditolak otomatis oleh database.
       {% else %}Barang keluar ditolak bila stok di gudang tidak mencukupi.{% endif %}
     </p>
+
+    <div class="live" id="live" aria-live="polite">
+      <div class="live-head"><span class="tile lg" id="live-tile" style="--c1:#fff;--c2:#d32a2d"><svg viewBox="0 0 100 124" aria-hidden="true"><use href="#baju"/></svg></span>
+        <div><small>Pratinjau transaksi</small><b id="live-nama">-</b></div></div>
+      <dl class="live-grid num">
+        <div><dt>Stok seragam di gudang ini</dt><dd><span id="live-stok">0</span> <i>&rarr;</i> <b id="live-stok-baru">0</b> pcs</dd></div>
+        <div><dt>Isi gudang</dt><dd><span id="live-isi">0</span> <i>&rarr;</i> <b id="live-isi-baru">0</b> / <span id="live-maks">0</span> pcs</dd></div>
+      </dl>
+      <div class="track"><div class="fill" id="live-bar" style="width:0"></div></div>
+      <p class="live-msg" id="live-msg"></p>
+    </div>
   </form>
 
   <div class="card">
     <h3>{{ icon('warehouse') }}Kapasitas Gudang Saat Ini</h3>
     <div class="bars mini">
       {% for id, g in kapasitas.items() %}
-      <div class="bar-row">
+      <div class="bar-row" data-gudang="{{ id }}">
         <div class="nama">{{ g.nama_gudang }}</div>
         <div class="val num"><b>{{ g.total_terisi|angka }}</b> / {{ g.kapasitas_maksimal|angka }}</div>
-        <div class="track"><div class="fill {{ 'hot' if g.persentase_terisi >= 80 }}" style="width:{{ g.persentase_terisi }}%"></div></div>
+        <div class="track"><div class="fill {{ level(g.persentase_terisi) }}" style="width:{{ [g.persentase_terisi|float, 100]|min }}%"></div></div>
       </div>
       {% endfor %}
     </div>

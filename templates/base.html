@@ -6,36 +6,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Dashboard{% endblock %} | SeragamKu</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236f1117'/%3E%3Cpath d='M22 14l-12 6 4 12 6-2v22h24V30l6 2 4-12-12-6a10 10 0 0 1-20 0z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='animasi.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='gudang.css') }}">
+  <script>
+    /* Splash hanya tampil sekali per sesi browser */
+    try { if (!sessionStorage.getItem('splash')) { document.documentElement.classList.add('splash-on'); sessionStorage.setItem('splash', '1'); } } catch (e) {}
+  </script>
+  <script src="{{ url_for('static', filename='animasi.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='gudang.js') }}" defer></script>
 </head>
 
 <body>
+  {% include "_sprite.html" %}
+  <div class="splash" aria-hidden="true">
+    <div class="splash-in">
+      <svg class="splash-shirt" viewBox="0 0 100 124" style="--c1:#d32a2d;--c2:#fff"><use href="#baju"/></svg>
+      <b>SERAGAMKU</b><span>Gudang Seragam</span><i></i>
+    </div>
+  </div>
   <aside class="sidebar">
     <div class="brand">
-      <div class="logo">{{ icon('shirt') }}</div>
+      <div class="logo"><svg viewBox="0 0 100 124" style="--c1:#fff;--c2:#f0a202" aria-hidden="true"><use href="#baju"/></svg></div>
       <h1>SERAGAMKU</h1>
       <p>Gudang Seragam</p>
     </div>
     <nav class="nav">
       {% set menu = [
-      ('dashboard', 'dashboard', 'home', 'Dashboard'),
-      ('data_seragam', 'seragam', 'shirt', 'Data Seragam'),
-      ('stok_gudang', 'stok', 'box', 'Stok Gudang'),
-      ('barang_masuk', 'masuk', 'in', 'Barang Masuk'),
-      ('barang_keluar', 'keluar', 'out', 'Barang Keluar'),
-      ('data_gudang', 'gudang', 'warehouse', 'Data Gudang'),
-      ('data_toko', 'toko', 'store', 'Data Toko'),
-      ('laporan', 'laporan', 'chart', 'Laporan')
+      ('Utama', [('dashboard', 'dashboard', 'home', 'Dashboard')]),
+      ('Inventaris', [('stok_gudang', 'stok', 'box', 'Stok Gudang'), ('data_seragam', 'seragam', 'shirt', 'Data Seragam')]),
+      ('Transaksi', [('barang_masuk', 'masuk', 'in', 'Barang Masuk'), ('barang_keluar', 'keluar', 'out', 'Barang Keluar')]),
+      ('Master Data', [('data_gudang', 'gudang', 'warehouse', 'Data Gudang'), ('data_toko', 'toko', 'store', 'Data Toko')]),
+      ('Rekap', [('laporan', 'laporan', 'chart', 'Laporan')])
       ] %}
-      {% for endpoint, key, ic, label in menu %}
-      <a href="{{ url_for(endpoint) }}" class="{{ 'aktif' if aktif == key }}">{{ icon(ic) }}<span>{{ label }}</span></a>
+      {% set ns = namespace(n=0) %}
+      {% for grup, items in menu %}
+      <span class="nav-label">{{ grup }}</span>
+      {% for endpoint, key, ic, label in items %}
+      {% set ns.n = ns.n + 1 %}
+      <a href="{{ url_for(endpoint) }}" class="{{ 'aktif' if aktif == key }}" style="animation-delay:{{ (0.2 + ns.n * 0.06)|round(2) }}s">{{ icon(ic) }}<span>{{ label }}</span></a>
+      {% endfor %}
       {% endfor %}
     </nav>
-    <div class="side-foot">&copy; 2026 SERAGAMKU<br>Gudang Seragam</div>
+    <div class="side-foot">
+      <div class="side-kap" title="Total isi seluruh gudang">
+        <div class="row"><span>Kapasitas total</span><b class="num">{{ side_pct|persen }}%</b></div>
+        <div class="mini-track"><i style="width:{{ [side_pct, 100]|min }}%"></i></div>
+        <small class="num">{{ side_kap.terisi|angka }} / {{ side_kap.maks|angka }} pcs</small>
+      </div>
+      &copy; 2026 SERAGAMKU
+    </div>
   </aside>
 
   <div class="main">
@@ -45,6 +70,7 @@
         <p>{% block subheading %}{% endblock %}</p>
       </div>
       <div class="tools">
+        <span class="tanggal" data-tanggal aria-hidden="true"></span>
         <form class="search" action="{{ url_for('data_seragam') }}" method="get" role="search">
           {{ icon('search') }}
           <input type="text" name="q" value="{{ q }}" placeholder="Cari seragam..." aria-label="Cari seragam">

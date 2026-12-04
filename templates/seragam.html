@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_baju.html" import baju, status %}
 {% block title %}Data Seragam{% endblock %}
 {% block heading %}Data Seragam{% endblock %}
 {% block subheading %}Katalog seragam Nasional dan Custom beserta total stok di semua gudang.{% endblock %}
@@ -23,17 +24,17 @@
       <a class="btn" href="{{ url_for('tambah_seragam') }}">{{ icon('plus') }}Tambah Seragam</a>
     </div>
   </div>
+  <p class="sub">{{ data|length }} seragam ditemukan{% if kategori or jenjang or q %} (filter aktif){% endif %}</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Kode</th><th>Nama Seragam</th><th>Jenjang</th><th>Kategori</th><th>Ukuran</th><th>Detail</th><th class="r">Total Stok</th><th class="r">Aksi</th></tr></thead>
+      <thead><tr><th>Seragam</th><th>Jenjang</th><th>Kategori</th><th>Ukuran</th><th>Detail</th><th class="r">Total Stok</th><th class="r">Aksi</th></tr></thead>
       <tbody>
         {% for r in data %}
         <tr>
-          <td><b>{{ r.kode_seragam }}</b></td>
-          <td>{{ r.nama_seragam }}</td>
+          <td><div class="nm">{{ baju(r.kode_seragam) }}<div><b>{{ r.nama_seragam }}</b><small class="kode">{{ r.kode_seragam }}</small></div></div></td>
           <td><span class="pill j-{{ r.jenjang }}">{{ r.jenjang }}</span></td>
           <td><span class="pill k-{{ r.kategori }}">{{ r.kategori }}</span></td>
-          <td>{{ r.ukuran }}</td>
+          <td><span class="uk">{{ r.ukuran }}</span></td>
           <td class="sub">
             {% if r.kategori == 'Nasional' %}
               {{ r.jenis_nasional or '-' }} &middot; {{ r.jenis_potongan or '-' }} &middot; {{ r.model_lengan or '-' }}
@@ -41,7 +42,7 @@
               {{ r.jenis_custom or '-' }} &middot; {{ r.nama_sekolah or '-' }}<br>{{ r.isi_paket or '-' }}
             {% endif %}
           </td>
-          <td class="r num"><b>{{ r.total_stok_semua_gudang|angka }}</b></td>
+          <td class="r num"><b>{{ r.total_stok_semua_gudang|angka }}</b><br>{{ status(r.total_stok_semua_gudang) }}</td>
           <td class="r">
             <div class="actions">
               <a class="btn sm ghost" href="{{ url_for('edit_seragam', kode=r.kode_seragam) }}" title="Edit">{{ icon('edit') }}Edit</a>
@@ -51,7 +52,7 @@
             </div>
           </td>
         </tr>
-        {% else %}<tr><td colspan="8" class="empty">Tidak ada seragam yang cocok dengan pencarian.</td></tr>{% endfor %}
+        {% else %}<tr><td colspan="7" class="empty">Tidak ada seragam yang cocok dengan pencarian.</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>

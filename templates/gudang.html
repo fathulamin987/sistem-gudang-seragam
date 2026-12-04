@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_baju.html" import level %}
 {% block title %}Data Gudang{% endblock %}
 {% block heading %}Data Gudang{% endblock %}
 {% block subheading %}Kapasitas, isi, dan sisa ruang di setiap gudang.{% endblock %}
@@ -23,8 +24,9 @@
           <td class="r num"><b>{{ g.total_terisi|angka }}</b></td>
           <td class="r num">{{ g.sisa_kapasitas|angka }}</td>
           <td>
-            <div class="track"><div class="fill {{ 'hot' if g.persentase_terisi >= 80 }}" style="width:{{ [g.persentase_terisi, 100]|min }}%"></div></div>
+            <div class="track"><div class="fill {{ level(g.persentase_terisi) }}" style="width:{{ [g.persentase_terisi|float, 100]|min }}%"></div></div>
             <span class="sub num">{{ g.persentase_terisi|persen }}%</span>
+            {% if g.persentase_terisi >= 100 %}<span class="st st-kosong">Penuh</span>{% elif g.persentase_terisi >= 80 %}<span class="st st-menipis">Hampir penuh</span>{% else %}<span class="st st-aman">Longgar</span>{% endif %}
           </td>
           <td class="r">
             <div class="actions">

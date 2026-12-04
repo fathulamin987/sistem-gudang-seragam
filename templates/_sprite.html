@@ -1,0 +1,18 @@
+{# Sprite SVG baju seragam + gantungan. Warna lewat CSS variable --c1 (badan) dan --c2 (kerah). #}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="baju" viewBox="0 0 100 124">
+      <!-- gantungan -->
+      <path d="M50 22V13a6 6 0 1 0-6-6" fill="none" stroke="#e8c37a" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M50 22L9 40q-4 2 0 3h82q4-1 0-3z" fill="none" stroke="#e8c37a" stroke-width="2.6" stroke-linejoin="round"/>
+      <!-- badan + lengan -->
+      <path d="M34 34L8 46l6 22 12-6v58h48V62l12 6 6-22L66 34Q50 46 34 34z" style="fill:var(--c1)"/>
+      <path d="M8 46l6 22 12-6V44zM92 46l-6 22-12-6V44z" fill="#000" opacity=".14"/>
+      <!-- kerah, kancing, saku -->
+      <path d="M34 34l16 18-11 6-11-17zM66 34L50 52l11 6 11-17z" style="fill:var(--c2)" stroke="#000" stroke-opacity=".12" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M50 54v70" stroke="#000" stroke-opacity=".14" stroke-width="1.4"/>
+      <circle cx="50" cy="70" r="1.9" fill="#fff"/><circle cx="50" cy="86" r="1.9" fill="#fff"/><circle cx="50" cy="102" r="1.9" fill="#fff"/>
+      <rect x="58" y="72" width="12" height="14" rx="2" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>
+    </symbol>
+  </defs>
+</svg>

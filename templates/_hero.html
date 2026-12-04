@@ -1,0 +1,32 @@
+{% from "_icons.html" import icon %}
+{# Banner dashboard: jemuran seragam per jenjang yang berayun. #}
+{% set rak = [
+  ('TK',  '#f08a24', '#fff3e0'),
+  ('SD',  '#d32a2d', '#ffffff'),
+  ('SMP', '#2f6fd0', '#ffffff'),
+  ('SMA', '#6b7280', '#ffffff'),
+  ('Pramuka', '#8a5a2b', '#f6e7cf')
+] %}
+<section class="hero">
+  <div class="hero-text">
+    <span class="chip">Sistem Gudang Seragam</span>
+    <h3>Halo, selamat datang di <span class="gold-text">SeragamKu</span></h3>
+    <p>
+      <b class="num" data-count>{{ ringkas.total_stok|angka }}</b> pcs seragam
+      tersimpan rapi di <b class="num" data-count>{{ ringkas.total_gudang }}</b> gudang.
+    </p>
+    <div class="hero-cta">
+      <a class="btn gold" href="{{ url_for('barang_masuk') }}">{{ icon('in') }}Barang Masuk</a>
+      <a class="btn ghost-light" href="{{ url_for('laporan') }}">{{ icon('chart') }}Lihat Laporan</a>
+    </div>
+  </div>
+  <div class="rack" aria-hidden="true">
+    <div class="rod"></div>
+    {% for nama, c1, c2 in rak %}
+    <div class="hang" style="--c1:{{ c1 }};--c2:{{ c2 }};--d:{{ loop.index0 * 0.45 }}s;--t:{{ 3.6 + (loop.index0 % 3) * 0.6 }}s">
+      <svg viewBox="0 0 100 124"><use href="#baju"/></svg>
+      <span class="tag">{{ nama }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>

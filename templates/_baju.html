@@ -1,0 +1,12 @@
+{# Macro bersama: ikon baju berwarna per jenis seragam, status stok, dan chip ukuran. #}
+{% macro baju(kode, ukuran='') -%}
+<span class="tile {{ ukuran }}" style="{{ baju_style(kode) }}"><svg viewBox="0 0 100 124" aria-hidden="true"><use href="#baju"/></svg></span>
+{%- endmacro %}
+
+{% macro status(n) -%}
+{%- if n|int == 0 %}<span class="st st-kosong">Kosong</span>
+{%- elif n|int < batas_menipis %}<span class="st st-menipis">Menipis</span>
+{%- else %}<span class="st st-aman">Aman</span>{% endif -%}
+{%- endmacro %}
+
+{% macro level(p) -%}{{ 'hot' if p|float >= 80 else ('mid' if p|float >= 60 else '') }}{%- endmacro %}

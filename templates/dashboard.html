@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_baju.html" import baju, status, level %}
 {% block title %}Dashboard{% endblock %}
 {% block heading %}Ringkasan Inventaris{% endblock %}
 {% block subheading %}Pantau stok seragam dan kapasitas gudang dalam satu tempat.{% endblock %}
 {% block content %}
+{% include "_hero.html" %}
 <section class="grid-4">
   <div class="card stat" style="--tint:var(--red-100);--tone:var(--red-700)">
     <div class="badge-ico">{{ icon('shirt') }}</div>
@@ -23,18 +25,44 @@
   </div>
 </section>
 
+<section class="card">
+  <div class="card-top">
+    <h3>{{ icon('warehouse') }}Denah Gudang</h3>
+    <div class="legend-rak"><span><i class="kardus"></i>Terisi</span><span><i class="kardus kosong"></i>Slot kosong</span><span><i class="kardus hot"></i>&ge; 80%</span></div>
+  </div>
+  <div class="denah">
+    {% for g in gudang %}
+    {% set isi = [((g.persentase_terisi|float) / 5)|round|int, 20]|min %}
+    <article class="gd-card">
+      <header>
+        <div><b>{{ g.nama_gudang }}</b><small>{{ g.nama_toko }} &middot; {{ g.id_gudang }}</small></div>
+        <span class="gd-pct {{ level(g.persentase_terisi) }} num">{{ g.persentase_terisi|persen }}%</span>
+      </header>
+      <div class="rak-grid" role="img" aria-label="{{ g.persentase_terisi|persen }}% terisi">
+        {% for n in range(20) %}<i class="kardus {{ 'kosong' if n >= isi else level(g.persentase_terisi) }}" style="--n:{{ n }}"></i>{% endfor %}
+      </div>
+      <footer class="num"><span><b>{{ g.total_terisi|angka }}</b> pcs terisi</span><span>Sisa <b>{{ g.sisa_kapasitas|angka }}</b></span></footer>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
 <section class="grid-2">
   <div class="card">
-    <h3>{{ icon('warehouse') }}Ringkasan Stok per Gudang</h3>
-    <div class="bars">
-      {% for g in gudang %}
-      <div class="bar-row">
-        <div class="nama">{{ g.nama_gudang }}</div>
-        <div class="track" role="img" aria-label="{{ g.persentase_terisi|persen }}% terisi"><div class="fill {{ 'hot' if g.persentase_terisi >= 80 }}" style="width:{{ g.persentase_terisi }}%"></div></div>
-        <div class="val num"><b>{{ g.total_terisi|angka }}</b> pcs / {{ g.kapasitas_maksimal|angka }}</div>
-      </div>
-      {% endfor %}
+    <div class="card-top">
+      <h3>{{ icon('bell') }}Perlu Restock <span class="count">{{ restock|length }}</span></h3>
+      <a class="link" href="{{ url_for('barang_masuk') }}">Catat barang masuk {{ icon('arrow') }}</a>
     </div>
+    <ul class="restock">
+      {% for r in restock[:6] %}
+      <li>
+        {{ baju(r.kode_seragam) }}
+        <div class="rs-info"><b>{{ r.nama_seragam }}</b><small>{{ r.kode_seragam }} &middot; <span class="pill j-{{ r.jenjang }}">{{ r.jenjang }}</span> &middot; Ukuran {{ r.ukuran }}</small></div>
+        <div class="rs-qty num"><b>{{ r.stok|angka }}</b> pcs<br>{{ status(r.stok) }}</div>
+      </li>
+      {% else %}<li class="empty">Semua seragam stoknya aman.</li>{% endfor %}
+    </ul>
+    {% if restock|length > 6 %}<p class="hint">+ {{ restock|length - 6 }} seragam lain stoknya juga di bawah {{ batas_menipis }} pcs.</p>{% endif %}
   </div>
 
   <div class="card">
@@ -49,27 +77,42 @@
   </div>
 </section>
 
-<section class="card">
-  <div class="card-top">
-    <h3>{{ icon('list') }}Stok Seragam Terbaru</h3>
-    <a class="link" href="{{ url_for('stok_gudang') }}">Lihat semua {{ icon('arrow') }}</a>
+<section class="grid-2">
+  <div class="card">
+    <div class="card-top">
+      <h3>{{ icon('list') }}Posisi Stok Terkini</h3>
+      <a class="link" href="{{ url_for('stok_gudang') }}">Lihat semua {{ icon('arrow') }}</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Seragam</th><th>Jenjang</th><th>Kategori</th><th>Ukuran</th><th class="r">Stok</th></tr></thead>
+        <tbody>
+          {% for r in terbaru %}
+          <tr>
+            <td><div class="nm">{{ baju(r.kode_seragam, 'sm') }}<div><b>{{ r.nama_seragam }}</b><small class="kode">{{ r.kode_seragam }}</small></div></div></td>
+            <td><span class="pill j-{{ r.jenjang }}">{{ r.jenjang }}</span></td>
+            <td><span class="pill k-{{ r.kategori }}">{{ r.kategori }}</span></td>
+            <td><span class="uk">{{ r.ukuran }}</span></td>
+            <td class="r num"><b>{{ r.jumlah_stok|angka }}</b></td>
+          </tr>
+          {% else %}<tr><td colspan="5" class="empty">Belum ada stok.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Kode</th><th>Nama Seragam</th><th>Jenjang</th><th>Kategori</th><th>Ukuran</th><th class="r">Stok</th></tr></thead>
-      <tbody>
-        {% for r in terbaru %}
-        <tr>
-          <td><b>{{ r.kode_seragam }}</b></td>
-          <td>{{ r.nama_seragam }}</td>
-          <td><span class="pill j-{{ r.jenjang }}">{{ r.jenjang }}</span></td>
-          <td><span class="pill k-{{ r.kategori }}">{{ r.kategori }}</span></td>
-          <td>{{ r.ukuran }}</td>
-          <td class="r num"><b>{{ r.jumlah_stok|angka }}</b></td>
-        </tr>
-        {% else %}<tr><td colspan="6" class="empty">Belum ada stok.</td></tr>{% endfor %}
-      </tbody>
-    </table>
+
+  <div class="card">
+    <h3>{{ icon('chart') }}Stok Menurut Ukuran</h3>
+    <div class="ukuran-bars">
+      {% for u in ukuran %}
+      <div class="uk-row">
+        <span class="uk lg">{{ u.ukuran }}</span>
+        <div class="track"><div class="fill" style="width:{{ (u.stok|int / maks_ukuran * 100)|round(1) }}%"></div></div>
+        <b class="num">{{ u.stok|angka }}</b>
+      </div>
+      {% else %}<p class="empty">Belum ada stok untuk dihitung.</p>{% endfor %}
+    </div>
+    <p class="hint">Membantu memastikan tiap ukuran S/M/L/XL tersedia merata.</p>
   </div>
 </section>
 {% endblock %}

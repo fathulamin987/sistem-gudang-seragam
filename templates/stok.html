@@ -1,35 +1,60 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_baju.html" import baju, status, level %}
 {% block title %}Stok Gudang{% endblock %}
 {% block heading %}Stok Gudang{% endblock %}
-{% block subheading %}Rincian stok seragam di setiap gudang dan toko.{% endblock %}
+{% block subheading %}Isi setiap rak gudang: seragam apa, ukuran apa, berapa pcs.{% endblock %}
 {% block content %}
 <section class="card">
   <div class="card-top">
-    <h3>{{ icon('box') }}Stok per Gudang</h3>
-    <div class="filters">
-      <a class="btn" href="{{ url_for('barang_masuk') }}">+ Barang Masuk</a>
-      <a class="btn ghost" href="{{ url_for('barang_keluar') }}">Barang Keluar</a>
+    <form class="filters" method="get">
+      <input type="text" name="q" value="{{ kata }}" placeholder="Cari kode, seragam, atau gudang" aria-label="Cari stok">
+      <button class="btn ghost" type="submit">Cari</button>
+      {% if kata %}<a class="btn ghost" href="{{ url_for('stok_gudang') }}">Reset</a>{% endif %}
+    </form>
+    <div class="top-actions">
+      <a class="btn" href="{{ url_for('barang_masuk') }}">{{ icon('in') }}Barang Masuk</a>
+      <a class="btn gold" href="{{ url_for('barang_keluar') }}">{{ icon('out') }}Barang Keluar</a>
     </div>
   </div>
+  <p class="sub">{{ rak|length }} gudang &middot; {{ data|length }} baris stok{% if kata %} untuk &ldquo;{{ kata }}&rdquo;{% endif %}</p>
+</section>
+
+{% for g in rak %}
+<section class="card rak-card">
+  <header class="rak-head">
+    <div class="rak-title">{{ icon('warehouse') }}<div><b>{{ g.nama_gudang }}</b><small>{{ g.nama_toko }} &middot; {{ g.id_gudang }}</small></div></div>
+    <div class="rak-cap num">
+      <div class="track"><div class="fill {{ level(g.persentase_terisi) }}" style="width:{{ [g.persentase_terisi|float, 100]|min }}%"></div></div>
+      <span><b>{{ g.total_terisi|angka }}</b> / {{ g.kapasitas_maksimal|angka }} pcs &middot; {{ g.persentase_terisi|persen }}%</span>
+    </div>
+  </header>
+  {% if g['items'] %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Gudang</th><th>Toko</th><th>Kode</th><th>Nama Seragam</th><th>Jenjang</th><th>Kategori</th><th>Ukuran</th><th class="r">Stok</th></tr></thead>
+      <thead><tr><th>Seragam</th><th>Jenjang</th><th>Kategori</th><th>Ukuran</th><th class="r">Stok</th><th>Status</th></tr></thead>
       <tbody>
-        {% for r in data %}
+        {% for r in g['items'] %}
         <tr>
-          <td><b>{{ r.nama_gudang }}</b><br><span class="sub">{{ r.id_gudang }}</span></td>
-          <td>{{ r.nama_toko }}</td>
-          <td><b>{{ r.kode_seragam }}</b></td>
-          <td>{{ r.nama_seragam }}</td>
+          <td><div class="nm">{{ baju(r.kode_seragam, 'sm') }}<div><b>{{ r.nama_seragam }}</b><small class="kode">{{ r.kode_seragam }}</small></div></div></td>
           <td><span class="pill j-{{ r.jenjang }}">{{ r.jenjang }}</span></td>
           <td><span class="pill k-{{ r.kategori }}">{{ r.kategori }}</span></td>
-          <td>{{ r.ukuran }}</td>
-          <td class="r num"><b>{{ r.jumlah_stok|angka }}</b></td>
+          <td><span class="uk">{{ r.ukuran }}</span></td>
+          <td class="r num"><b>{{ r.jumlah_stok|angka }}</b> pcs</td>
+          <td>{{ status(r.jumlah_stok) }}</td>
         </tr>
-        {% else %}<tr><td colspan="8" class="empty">Belum ada data stok.</td></tr>{% endfor %}
+        {% endfor %}
       </tbody>
     </table>
   </div>
+  {% else %}
+  <div class="rak-kosong">
+    <span class="kardus kosong"></span><span class="kardus kosong"></span><span class="kardus kosong"></span>
+    <p>Rak masih kosong. <a class="link" href="{{ url_for('barang_masuk') }}">Catat barang masuk pertama {{ icon('arrow') }}</a></p>
+  </div>
+  {% endif %}
 </section>
+{% else %}
+<section class="card"><p class="empty">Tidak ada stok yang cocok dengan pencarian.</p></section>
+{% endfor %}
 {% endblock %}
