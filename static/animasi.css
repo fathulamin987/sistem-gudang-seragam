@@ -40,14 +40,14 @@
 @keyframes splashBar { from { transform: scaleX(0); } }
 
 /* -------------------------------------------------------------- Sidebar */
-.brand .logo { position: relative; width: 74px; height: 90px; margin: 0 auto 8px; background: transparent; border-radius: 0; }
-.brand .logo::before { content: ""; position: absolute; left: 50%; top: 52%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%;
+.brand .logo { position: relative; width: 54px; height: 66px; margin: 0 auto 6px; background: transparent; border-radius: 0; }
+.brand .logo::before { content: ""; position: absolute; left: 50%; top: 52%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 162, 2, .55), transparent 70%); animation: glowLogo 4s ease-in-out infinite; }
 .brand .logo svg { position: relative; width: 100%; height: 100%; transform-origin: 50% 5%; --a: 7deg;
   animation: swing 3.4s ease-in-out infinite alternate; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .35)); }
 .brand h1 { animation: fadeUp .7s ease .15s backwards; }
 .brand p { animation: fadeUp .7s ease .3s backwards; }
-.brand p::after { content: ""; display: block; width: 36px; height: 3px; margin: 10px auto 0; border-radius: 9px; background: var(--gold); animation: grow .8s ease .6s backwards; }
+.brand p::after { content: ""; display: block; width: 30px; height: 2.5px; margin: 6px auto 0; border-radius: 9px; background: var(--gold); animation: grow .8s ease .6s backwards; }
 
 .nav a { position: relative; animation: slideIn .5s cubic-bezier(.2, .8, .2, 1) backwards; transition: background .2s, color .2s, transform .2s; }
 .nav a:nth-child(1) { animation-delay: .20s; } .nav a:nth-child(2) { animation-delay: .26s; }
@@ -55,9 +55,9 @@
 .nav a:nth-child(5) { animation-delay: .44s; } .nav a:nth-child(6) { animation-delay: .50s; }
 .nav a:nth-child(7) { animation-delay: .56s; } .nav a:nth-child(8) { animation-delay: .62s; }
 .nav a .ico { transition: transform .25s; }
-.nav a:hover { transform: translateX(5px); }
+.nav a:hover { transform: translateX(4px); }
 .nav a:hover .ico { transform: scale(1.18) rotate(-8deg); }
-.nav a.aktif::before { content: ""; position: absolute; left: -14px; top: 22%; bottom: 22%; width: 4px; border-radius: 0 4px 4px 0; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+.nav a.aktif::before { content: ""; position: absolute; left: -12px; top: 22%; bottom: 22%; width: 4px; border-radius: 0 4px 4px 0; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
 
 /* --------------------------------------------------------------- Header */
 .head {
@@ -101,7 +101,7 @@
 .fill::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
   background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .5) 50%, transparent 70%); animation: shine 3.2s ease-in-out 2s infinite; }
 .fill.hot::after { animation-duration: 1.7s; }
-.bar-row { grid-template-columns: minmax(150px, 220px) 1fr 160px; transition: transform .2s; }
+.bar-row { grid-template-columns: minmax(120px, 180px) 1fr 140px; transition: transform .2s; }
 .bar-row .val { white-space: nowrap; }
 .bar-row:hover { transform: translateX(4px); }
 .bar-row:nth-child(2) .fill { animation-delay: .55s; } .bar-row:nth-child(3) .fill { animation-delay: .7s; }
@@ -128,39 +128,39 @@ tbody tr:hover .pill { transform: scale(1.07); }
 .btn.ghost-light { background: rgba(255, 255, 255, .12); color: #fff; border: 1px solid rgba(255, 255, 255, .3); box-shadow: none; }
 
 /* ----------------------------------------- Banner jemuran (dashboard) */
-.hero { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 196px;
-  padding: 28px 36px; border-radius: var(--radius); color: #fff; overflow: hidden; box-shadow: var(--shadow);
+.hero { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 142px;
+  padding: 18px 24px; border-radius: 14px; color: #fff; overflow: hidden; box-shadow: var(--shadow);
   background: radial-gradient(520px 240px at 92% 0%, rgba(240, 162, 2, .28), transparent 70%),
     linear-gradient(120deg, var(--red-950), var(--red-900) 55%, #7d1218); }
 .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; background: rgba(255, 255, 255, .05); animation: float 7s ease-in-out infinite; }
-.hero::before { width: 220px; height: 220px; left: -70px; bottom: -110px; }
-.hero::after { width: 120px; height: 120px; left: 42%; top: -50px; animation-delay: -3s; }
-.hero-text { position: relative; z-index: 1; max-width: 520px; }
-.chip { display: inline-block; padding: 4px 14px; border-radius: 99px; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+.hero::before { width: 200px; height: 200px; left: -70px; bottom: -100px; }
+.hero::after { width: 110px; height: 110px; left: 42%; top: -50px; animation-delay: -3s; }
+.hero-text { position: relative; z-index: 1; max-width: 440px; }
+.chip { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
   background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .2); }
-.hero h3 { margin: 12px 0 6px; font-size: 28px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
+.hero h3 { margin: 8px 0 4px; font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
 .gold-text { background: linear-gradient(90deg, #ffd36b, #fff3c4, #ffd36b); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 3.5s linear infinite; }
-.hero p { margin: 0 0 18px; color: #ffd9d6; font-size: 15px; }
-.hero p b { color: #fff; font-size: 17px; }
-.hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.hero p { margin: 0 0 12px; color: #ffd9d6; font-size: 13.5px; }
+.hero p b { color: #fff; font-size: 15px; }
+.hero-cta { display: flex; gap: 8px; flex-wrap: wrap; }
 
-.rack { position: relative; flex: none; display: flex; align-items: flex-start; gap: 6px; align-self: flex-start; margin: -28px 0 0; padding: 0 16px; z-index: 1; }
-.rod { position: absolute; left: 0; right: 0; top: 0; height: 7px; border-radius: 0 0 6px 6px;
+.rack { position: relative; flex: none; display: flex; align-items: flex-start; gap: 4px; align-self: flex-start; margin: -18px 0 0; padding: 0 10px; z-index: 1; }
+.rod { position: absolute; left: 0; right: 0; top: 0; height: 6px; border-radius: 0 0 6px 6px;
   background: linear-gradient(180deg, #f6d58d, #c78b1c); box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
-.hang { position: relative; width: 86px; margin-top: 7px; text-align: center; transform-origin: 50% 3px; --a: 6deg; cursor: pointer;
+.hang { position: relative; width: 64px; margin-top: 6px; text-align: center; transform-origin: 50% 3px; --a: 6deg; cursor: pointer;
   animation: fadeIn .8s ease .3s backwards, swing var(--t, 4s) ease-in-out var(--d, 0s) infinite alternate; }
-.hang svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .35)); }
+.hang svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .35)); }
 .hang:hover { --a: 13deg; animation: fadeIn .8s ease .3s backwards, swing 1s ease-in-out infinite alternate; }
-.tag { display: inline-block; margin-top: 2px; padding: 1px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .05em;
+.tag { display: inline-block; margin-top: 2px; padding: 1px 7px; border-radius: 99px; font-size: 10px; font-weight: 800; letter-spacing: .04em;
   color: #3a2400; background: linear-gradient(90deg, #ffd36b, #f0a202); }
 
 /* ------------------------------------------------------------- Responsif */
-@media (max-width: 1180px) { .hang:nth-child(n+5) { display: none; } }
-@media (max-width: 820px) {
+@media (max-width: 960px) { .hang:nth-child(n+5) { display: none; } }
+@media (max-width: 780px) {
   .nav a.aktif::before { display: none; }
   .rack { display: none; }
-  .hero { min-height: 0; padding: 22px; }
-  .hero h3 { font-size: 22px; }
+  .hero { min-height: 0; padding: 18px; }
+  .hero h3 { font-size: 20px; }
 }
 
 /* ----------------------------------------------- Hormati preferensi user */
